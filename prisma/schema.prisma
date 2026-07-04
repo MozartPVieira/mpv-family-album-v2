@@ -1,0 +1,50 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Family {
+  id        String   @id @default(cuid())
+  nome      String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  membros   Membro[]
+  fotos     Foto[]
+}
+
+model Membro {
+  id        String   @id @default(cuid())
+  nome      String
+  apelido   String?
+  cidade    String?
+  estado    String?
+  createdAt DateTime @default(now())
+  familyId  String
+  updatedAt DateTime @updatedAt
+  family    Family   @relation(fields: [familyId], references: [id], onDelete: Cascade)
+
+  @@unique([nome, familyId])
+}
+
+model Foto {
+  id String @id @default(cuid())
+
+  titulo    String
+  descricao String?
+
+  imagemUrl String
+
+  dataFoto DateTime?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  familyId String
+  family   Family @relation(fields: [familyId], references: [id], onDelete: Cascade)
+
+  membroId String?
+}
