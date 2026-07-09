@@ -34,12 +34,9 @@ export default function FotoCard({
           {foto.family.nome}
         </p>
 
-       <button
-  onClick={() => onDelete(foto.id)}
-  className="rounded bg-red-500 px-3 py-1 text-sm text-white hover:bg-red-600"
->
-  Excluir
-</button>
+        <button
+          onClick={() => onDelete(foto.id)}
+          className="rounded bg-red-500 px-3 py-1 text-sm text-white hover:bg-red-600"
         >
           Excluir
         </button>
