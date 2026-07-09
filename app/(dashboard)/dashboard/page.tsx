@@ -1,43 +1,75 @@
-import StatCard from "@/app/components/ui/StatCard";
+import { NextResponse } from "next/server";
+import { prisma } from "@/lib/prisma";
 
-export default function DashboardPage() {
-  return (
-    <div className="space-y-8">
-      <div>
-        <h1 className="text-3xl font-bold">
-          Dashboard
-        </h1>
+/**
+ * GET - listar fotos
+ */
+export async function GET() {
+  try {
+    const fotos = await prisma.foto.findMany({
+      include: {
+        family: true,
+      },
+      orderBy: {
+        createdAt: "desc",
+      },
+    });
 
-        <p className="mt-2 text-gray-600">
-          Bem-vindo ao MPV Family Album V2.
-        </p>
-      </div>
+    return NextResponse.json(fotos);
+  } catch {
+    return NextResponse.json(
+      { error: "Erro ao buscar fotos" },
+      { status: 500 }
+    );
+  }
+}
 
-      <section className="grid gap-6 sm:grid-cols-2 xl:grid-cols-4">
-        <StatCard
-          title="Famílias"
-          value={1}
-          icon="👨‍👩‍👧"
-        />
+/**
+ * POST - cadastrar foto
+ */
+export async function POST(req: Request) {
+  try {
+    const body = await req.json();
 
-        <StatCard
-          title="Membros"
-          value={8}
-          icon="👤"
-        />
+    if (!body.titulo || !body.imagemUrl || !body.familyId) {
+      return NextResponse.json(
+        {
+          error: "Título, imagemUrl e familyId são obrigatórios",
+        },
+        {
+          status: 400,
+        }
+      );
+    }
 
-        <StatCard
-          title="Fotos"
-          value={120}
-          icon="📸"
-        />
+    const foto = await prisma.foto.create({
+      data: {
+        titulo: body.titulo,
+        descricao: body.descricao || null,
+        imagemUrl: body.imagemUrl,
+        dataFoto: body.dataFoto
+          ? new Date(body.dataFoto)
+          : null,
+        familyId: body.familyId,
+      },
+      include: {
+        family: true,
+      },
+    });
 
-        <StatCard
-          title="Eventos"
-          value={3}
-          icon="📅"
-        />
-      </section>
-    </div>
-  );
+    return NextResponse.json(foto, {
+      status: 201,
+    });
+  } catch (error) {
+    console.error(error);
+
+    return NextResponse.json(
+      {
+        error: "Erro ao cadastrar foto",
+      },
+      {
+        status: 500,
+      }
+    );
+  }
 }

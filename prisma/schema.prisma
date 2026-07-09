@@ -12,8 +12,8 @@ model Family {
   nome      String
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
+  Foto      Foto[]
   membros   Membro[]
-  fotos     Foto[]
 }
 
 model Membro {
@@ -31,20 +31,14 @@ model Membro {
 }
 
 model Foto {
-  id String @id @default(cuid())
-
+  id        String    @id
   titulo    String
   descricao String?
-
   imagemUrl String
-
-  dataFoto DateTime?
-
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-
-  familyId String
-  family   Family @relation(fields: [familyId], references: [id], onDelete: Cascade)
-
-  membroId String?
+  dataFoto  DateTime?
+  createdAt DateTime  @default(now())
+  updatedAt DateTime
+  familyId  String
+  membroId  String?
+  Family    Family    @relation(fields: [familyId], references: [id], onDelete: Cascade)
 }

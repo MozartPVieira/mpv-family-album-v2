@@ -1,14 +1,12 @@
 "use client";
-const [loading, setLoading] = useState(false);
-const [salvando, setSalvando] = useState(false);
-import { useEffect, useState } from "react";
 
+import { useEffect, useState } from "react";
 import {
   Foto,
   getFotos,
   createFoto,
+  deleteFoto,
 } from "@/services/fotos.service";
-
 import {
   Family,
   getFamilias,
@@ -22,62 +20,79 @@ export default function FotosPage() {
   const [imagemUrl, setImagemUrl] = useState("");
   const [familyId, setFamilyId] = useState("");
 
-  async function carregar() {
-    const [listaFotos, listaFamilias] = await Promise.all([
-      getFotos(),
-      getFamilias(),
-    ]);
-
-    setFotos(listaFotos);
-    setFamilias(listaFamilias);
-
-    if (listaFamilias.length > 0 && !familyId) {
-      setFamilyId(listaFamilias[0].id);
-    async function carregar() {
-  setLoading(true);
-
-  try {
-    const [listaFotos, listaFamilias] = await Promise.all([
-      getFotos(),
-      getFamilias(),
-    ]);
-
-    setFotos(listaFotos);
-    setFamilias(listaFamilias);
-
-    if (listaFamilias.length > 0 && !familyId) {
-      setFamilyId(listaFamilias[0].id);
-    }
-  } finally {
-    setLoading(false);
-  }
-}}
-  }
+  const [loading, setLoading] = useState(false);
+  const [salvando, setSalvando] = useState(false);
 
   useEffect(() => {
-    carregar();
+    carregarDados();
   }, []);
 
- async function salvar() {
-  if (!titulo || !imagemUrl || !familyId) return;
+  async function carregarDados() {
+    setLoading(true);
 
-  setSalvando(true);
+    try {
+      const [listaFotos, listaFamilias] = await Promise.all([
+        getFotos(),
+        getFamilias(),
+      ]);
 
-  try {
-    await createFoto({
-      titulo,
-      imagemUrl,
-      familyId,
-    });
+      setFotos(listaFotos);
+      setFamilias(listaFamilias);
 
-    setTitulo("");
-    setImagemUrl("");
-
-    await carregar();
-  } finally {
-    setSalvando(false);
+      if (listaFamilias.length > 0) {
+        setFamilyId(listaFamilias[0].id);
+      }
+    } catch (err) {
+      console.error(err);
+      alert("Erro ao carregar dados.");
+    } finally {
+      setLoading(false);
+    }
   }
-}
+
+  async function salvar() {
+    if (!titulo || !imagemUrl || !familyId) {
+      alert("Preencha todos os campos.");
+      return;
+    }
+
+    setSalvando(true);
+
+    try {
+      await createFoto({
+        titulo,
+        imagemUrl,
+        familyId,
+      });
+
+      setTitulo("");
+      setImagemUrl("");
+
+      await carregarDados();
+    } catch (err) {
+      console.error(err);
+      alert("Erro ao cadastrar foto.");
+    } finally {
+      setSalvando(false);
+    }
+  }
+
+  async function handleDelete(id: string) {
+    if (!confirm("Deseja realmente excluir esta foto?")) {
+      return;
+    }
+
+    try {
+      console.log("Excluindo:", id);
+
+      await deleteFoto(id);
+
+      setFotos((prev) => prev.filter((foto) => foto.id !== id));
+    } catch (err) {
+      console.error(err);
+      alert("Erro ao excluir foto.");
+    }
+  }
 
   return (
     <div className="space-y-6">
@@ -107,82 +122,73 @@ export default function FotosPage() {
           value={familyId}
           onChange={(e) => setFamilyId(e.target.value)}
         >
-          {familias.map((f) => (
-            <option key={f.id} value={f.id}>
-              {f.nome}
+          <option value="">
+            Selecione uma família
+          </option>
+
+          {familias.map((familia) => (
+            <option
+              key={familia.id}
+              value={familia.id}
+            >
+              {familia.nome}
             </option>
           ))}
         </select>
 
         <button
-  onClick={salvar}
-  disabled={salvando}
-  className="rounded bg-blue-600 px-4 py-2 text-white disabled:opacity-50"
->
-  {salvando ? "Salvando..." : "Cadastrar Foto"}
-</button>
-          Cadastrar Foto
+          onClick={salvar}
+          disabled={salvando}
+          className="bg-blue-600 text-white px-4 py-2 rounded"
+        >
+          {salvando ? "Salvando..." : "Cadastrar Foto"}
         </button>
 
       </div>
 
-      <div {loading ? (
-  <p className="text-gray-500">Carregando fotos...</p>
-) : fotos.length === 0 ? (
-  <p className="text-gray-500">Nenhuma foto cadastrada ainda.</p>
-) : (
-  <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
-    {fotos.map((foto) => (
-      <div
-        key={foto.id}
-        className="rounded-lg border bg-white overflow-hidden shadow-sm"
-      >
-        <img
-          src={foto.imagemUrl}
-          alt={foto.titulo}
-          className="h-48 w-full object-cover"
-        />
+      {loading ? (
+        <p>Carregando fotos...</p>
+      ) : (
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
 
-        <div className="p-3">
-          <h2 className="font-semibold">{foto.titulo}</h2>
-          <p className="text-sm text-gray-500">
-            {foto.family.nome}
-          </p>
-        </div>
-      </div>
-    ))}
-  </div>
-)}
+          {fotos.map((foto) => (
 
-        {fotos.map((foto) => (
+            <div
+              key={foto.id}
+              className="border rounded-lg overflow-hidden bg-white shadow"
+            >
 
-          <div
-            key={foto.id}
-            className="rounded-lg border bg-white overflow-hidden shadow-sm"
-          >
-            <img
-              src={foto.imagemUrl}
-              alt={foto.titulo}
-              className="h-48 w-full object-cover"
-            />
+              <img
+                src={foto.imagemUrl}
+                alt={foto.titulo}
+                className="w-full h-48 object-cover"
+              />
 
-            <div className="p-3">
+              <div className="p-3">
 
-              <h2 className="font-semibold">
-                {foto.titulo}
-              </h2>
+                <h2 className="font-semibold">
+                  {foto.titulo}
+                </h2>
 
-              <p className="text-sm text-gray-500">
-                {foto.family.nome}
-              </p>
+                <p className="text-sm text-gray-500">
+                  {foto.family?.nome}
+                </p>
+
+                <button
+                  onClick={() => handleDelete(foto.id)}
+                  className="mt-3 text-red-600 hover:underline"
+                >
+                  Excluir
+                </button>
+
+              </div>
 
             </div>
 
-          </div>
+          ))}
 
-        ))}
-
-      </div>
+        </div>
+      )}
 
     </div>
   );

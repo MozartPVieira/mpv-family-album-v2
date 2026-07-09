@@ -1,18 +1,12 @@
 "use client";
+
+import { useEffect, useState } from "react";
 import {
   Family,
   getFamilias,
   createFamilia,
   deleteFamilia,
 } from "@/services/familias.service";
-async function handleDelete(id: string) {
-  await deleteFamilia(id);
-  await loadData();
-}
-import { useEffect, useState } from "react";
-import {
-  Family,
-    } from "@/services/familias.service";
 
 export default function FamiliasPage() {
   const [familias, setFamilias] = useState<Family[]>([]);
@@ -22,9 +16,12 @@ export default function FamiliasPage() {
 
   async function loadData() {
     setLoading(true);
-    const data = await getFamilias();
-    setFamilias(data);
-    setLoading(false);
+    try {
+      const data = await getFamilias();
+      setFamilias(data);
+    } finally {
+      setLoading(false);
+    }
   }
 
   useEffect(() => {
@@ -34,11 +31,9 @@ export default function FamiliasPage() {
   async function handleCreate() {
     if (!nome.trim()) return;
 
+    setSaving(true);
     try {
-      setSaving(true);
-
       await createFamilia(nome);
-
       setNome("");
       await loadData();
     } finally {
@@ -46,11 +41,16 @@ export default function FamiliasPage() {
     }
   }
 
+  async function handleDelete(id: string) {
+    await deleteFamilia(id);
+    await loadData();
+  }
+
   return (
     <div className="space-y-6">
       <h1 className="text-3xl font-bold">Famílias</h1>
 
-      {/* Formulário */}
+      {/* FORMULÁRIO */}
       <div className="flex gap-2">
         <input
           value={nome}
@@ -59,24 +59,16 @@ export default function FamiliasPage() {
           className="border px-3 py-2 rounded-md w-full"
         />
 
-        {familias.map((f) => (
-  <div
-    key={f.id}
-    className="p-3 border rounded-md bg-white flex justify-between items-center"
-  >
-    <span>{f.nome}</span>
-
-    <button
-      onClick={() => handleDelete(f.id)}
-      className="text-red-600 hover:text-red-800"
-    >
-      Excluir
-    </button>
-  </div>
-))}
+        <button
+          onClick={handleCreate}
+          disabled={saving}
+          className="bg-blue-600 text-white px-4 py-2 rounded-md"
+        >
+          {saving ? "Salvando..." : "Criar"}
+        </button>
       </div>
 
-      {/* Lista */}
+      {/* LISTA */}
       <div className="space-y-2">
         {loading ? (
           <p>Carregando...</p>
@@ -86,9 +78,16 @@ export default function FamiliasPage() {
           familias.map((f) => (
             <div
               key={f.id}
-              className="p-3 border rounded-md bg-white flex justify-between"
+              className="p-3 border rounded-md bg-white flex justify-between items-center"
             >
               <span>{f.nome}</span>
+
+              <button
+                onClick={() => handleDelete(f.id)}
+                className="text-red-600 hover:text-red-800"
+              >
+                Excluir
+              </button>
             </div>
           ))
         )}

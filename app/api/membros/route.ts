@@ -7,11 +7,18 @@ import { prisma } from "@/lib/prisma";
 export async function GET() {
   try {
     const membros = await prisma.membro.findMany({
-      orderBy: { createdAt: "desc" },
+      include: {
+        family: true,
+      },
+      orderBy: {
+        createdAt: "desc",
+      },
     });
 
     return NextResponse.json(membros);
-  } catch {
+  } catch (error) {
+    console.error(error);
+
     return NextResponse.json(
       { error: "Erro ao buscar membros" },
       { status: 500 }
@@ -20,7 +27,7 @@ export async function GET() {
 }
 
 /**
- * POST - criar membro (PROTEÇÃO REAL contra duplicação)
+ * POST - criar membro
  */
 export async function POST(req: Request) {
   try {
@@ -33,20 +40,26 @@ export async function POST(req: Request) {
       );
     }
 
-   const membros = await prisma.membro.findMany({
-  include: {
-    family: true,
-  },
-  orderBy: {
-    createdAt: "desc",
-  },
-});
+    const membro = await prisma.membro.create({
+      data: {
+        nome: body.nome,
+        apelido: body.apelido || null,
+        cidade: body.cidade || null,
+        estado: body.estado || null,
+        familyId: body.familyId,
+      },
+      include: {
+        family: true,
+      },
     });
 
-    return NextResponse.json(membro, { status: 201 });
+    return NextResponse.json(membro, {
+      status: 201,
+    });
 
   } catch (error: any) {
-    // 🔒 captura duplicação REAL do banco
+    console.error(error);
+
     if (error.code === "P2002") {
       return NextResponse.json(
         { error: "Membro já existe nesta família" },

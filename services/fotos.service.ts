@@ -1,60 +1,45 @@
 export type Foto = {
   id: string;
   titulo: string;
- descricao: string | null;
   imagemUrl: string;
-  dataFoto: string | null;
-  createdAt: string;
-  updatedAt: string;
-
   familyId: string;
-
   family: {
-    id: string;
     nome: string;
   };
 };
 
-export async function getFotos(): Promise<Foto[]> {
-  const res = await fetch("/api/fotos");
+const BASE_URL = "/api/fotos";
 
-  if (!res.ok) {
-    throw new Error("Erro ao buscar fotos");
-  }
+export async function getFotos(): Promise<Foto[]> {
+  const res = await fetch(BASE_URL, { cache: "no-store" });
+
+  if (!res.ok) throw new Error("Erro ao buscar fotos");
 
   return res.json();
 }
 
 export async function createFoto(data: {
   titulo: string;
-  descricao?: string;
   imagemUrl: string;
-  dataFoto?: string;
   familyId: string;
 }) {
-  const res = await fetch("/api/fotos", {
+  const res = await fetch(BASE_URL, {
     method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-    },
+    headers: { "Content-Type": "application/json" },
     body: JSON.stringify(data),
   });
 
-  if (!res.ok) {
-    const erro = await res.json();
-    throw new Error(erro.error);
-  }
+  if (!res.ok) throw new Error("Erro ao criar foto");
 
   return res.json();
 }
+
 export async function deleteFoto(id: string) {
   const res = await fetch(`/api/fotos/${id}`, {
     method: "DELETE",
   });
 
-  if (!res.ok) {
-    throw new Error("Erro ao excluir foto");
-  }
+  if (!res.ok) throw new Error("Erro ao deletar foto");
 
   return res.json();
 }

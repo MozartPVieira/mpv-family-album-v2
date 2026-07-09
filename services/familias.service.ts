@@ -4,19 +4,11 @@ export type Family = {
   createdAt: string;
   updatedAt: string;
 };
-export async function deleteFamilia(id: string) {
-  const res = await fetch(`http://localhost:3000/api/familias/${id}`, {
-    method: "DELETE",
-  });
 
-  if (!res.ok) {
-    throw new Error("Erro ao deletar família");
-  }
+const BASE_URL = "/api/familias";
 
-  return res.json();
-}
 export async function getFamilias(): Promise<Family[]> {
-  const res = await fetch("http://localhost:3000/api/familias", {
+  const res = await fetch(BASE_URL, {
     cache: "no-store",
   });
 
@@ -28,7 +20,7 @@ export async function getFamilias(): Promise<Family[]> {
 }
 
 export async function createFamilia(nome: string) {
-  const res = await fetch("http://localhost:3000/api/familias", {
+  const res = await fetch(BASE_URL, {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
@@ -38,6 +30,18 @@ export async function createFamilia(nome: string) {
 
   if (!res.ok) {
     throw new Error("Erro ao criar família");
+  }
+
+  return res.json();
+}
+
+export async function deleteFamilia(id: string) {
+  const res = await fetch(`${BASE_URL}/${id}`, {
+    method: "DELETE",
+  });
+
+  if (!res.ok) {
+    throw new Error("Erro ao deletar família");
   }
 
   return res.json();
