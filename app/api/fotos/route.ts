@@ -16,13 +16,17 @@ export async function GET() {
     });
 
     return NextResponse.json(fotos);
-  } catch {
+
+  } catch (error) {
+    console.error("ERRO FOTOS:", error);
+
     return NextResponse.json(
       { error: "Erro ao buscar fotos" },
       { status: 500 }
     );
   }
 }
+
 
 /**
  * POST - cadastrar foto
@@ -62,7 +66,7 @@ export async function POST(req: Request) {
     });
 
   } catch (error) {
-    console.error(error);
+    console.error("ERRO CRIAR FOTO:", error);
 
     return NextResponse.json(
       {
